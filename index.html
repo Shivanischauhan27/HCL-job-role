@@ -1,0 +1,654 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HCL – Accounts Payable Walk-In Drive</title>
+  <link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Sora', sans-serif;
+      background: #f5f5f3;
+      color: #1a1a1a;
+      min-height: 100vh;
+      padding: 2rem 1rem 4rem;
+    }
+
+    .wrap { max-width: 640px; margin: 0 auto; }
+
+    .header {
+      background: #00204e;
+      border-radius: 14px;
+      padding: 2rem 1.75rem;
+      margin-bottom: 16px;
+      color: white;
+    }
+
+    .header .tag {
+      font-size: 11px;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #65c8ff;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .header h1 {
+      font-size: 22px;
+      font-weight: 600;
+      line-height: 1.3;
+      margin-bottom: 14px;
+    }
+
+    .walk-in-box {
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 10px;
+      padding: 14px 16px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .walk-in-item { }
+
+    .walk-in-label {
+      font-size: 10px;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #65c8ff;
+      font-weight: 600;
+      margin-bottom: 3px;
+    }
+
+    .walk-in-value {
+      font-size: 13px;
+      color: #e5f0ff;
+      line-height: 1.5;
+    }
+
+    .walk-in-full {
+      grid-column: 1 / -1;
+    }
+
+    .alert-box {
+      background: #fff3cd;
+      border: 1px solid #ffc107;
+      border-radius: 10px;
+      padding: 12px 16px;
+      font-size: 13px;
+      color: #664d00;
+      line-height: 1.6;
+      margin-bottom: 12px;
+    }
+
+    .alert-box strong { font-weight: 600; }
+
+    .card {
+      background: white;
+      border-radius: 12px;
+      padding: 1.5rem 1.75rem;
+      margin-bottom: 12px;
+      border: 1px solid #ebebeb;
+    }
+
+    .section-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: #9ca3af;
+      margin-bottom: 1.25rem;
+    }
+
+    .field { margin-bottom: 1.25rem; }
+    .field:last-child { margin-bottom: 0; }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      color: #1a1a1a;
+      margin-bottom: 7px;
+    }
+
+    label .req { color: #00204e; margin-left: 2px; }
+
+    input[type="text"],
+    input[type="email"],
+    input[type="tel"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid #e5e7eb;
+      border-radius: 8px;
+      font-family: 'Sora', sans-serif;
+      font-size: 14px;
+      color: #1a1a1a;
+      background: #fafafa;
+      transition: border-color 0.15s, background 0.15s;
+      outline: none;
+      appearance: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: #00204e;
+      background: white;
+    }
+
+    select { cursor: pointer; }
+    textarea { resize: vertical; min-height: 80px; }
+
+    .hint {
+      font-size: 11px;
+      color: #9ca3af;
+      margin-top: 5px;
+      line-height: 1.5;
+    }
+
+    .radio-group, .check-group {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .radio-group label, .check-group label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      cursor: pointer;
+      font-size: 14px;
+      font-weight: 400;
+      color: #374151;
+      margin-bottom: 0;
+    }
+
+    input[type="radio"], input[type="checkbox"] {
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+      accent-color: #00204e;
+      flex-shrink: 0;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 480px) {
+      .grid-2 { grid-template-columns: 1fr; }
+      .walk-in-box { grid-template-columns: 1fr; }
+    }
+
+    .sap-check {
+      border: 1.5px solid #e5e7eb;
+      border-radius: 10px;
+      padding: 14px 16px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .sap-check:hover { border-color: #00204e; background: #f0f4ff; }
+    .sap-check.checked { border-color: #00204e; background: #f0f4ff; }
+
+    .sap-check input { margin-top: 2px; }
+
+    .sap-text strong { font-size: 14px; font-weight: 500; color: #1a1a1a; display: block; margin-bottom: 3px; }
+    .sap-text span { font-size: 12px; color: #6b7280; }
+
+    /* File upload */
+    .file-upload-area {
+      border: 1.5px dashed #e5e7eb;
+      border-radius: 8px;
+      padding: 1.5rem 1rem;
+      text-align: center;
+      cursor: pointer;
+      background: #fafafa;
+      transition: border-color 0.15s, background 0.15s;
+      position: relative;
+    }
+
+    .file-upload-area:hover { border-color: #00204e; background: #f0f4ff; }
+    .file-upload-area.has-file { border-color: #22c55e; background: #f0fdf4; }
+    .file-upload-area.error { border-color: #ef4444; background: #fff5f5; }
+
+    .file-upload-area input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+
+    .upload-icon { font-size: 28px; margin-bottom: 8px; display: block; }
+    .upload-text { font-size: 13px; font-weight: 500; color: #374151; margin-bottom: 4px; }
+    .upload-subtext { font-size: 11px; color: #9ca3af; }
+
+    .file-name {
+      display: none;
+      font-size: 13px;
+      font-weight: 500;
+      color: #16a34a;
+      margin-top: 6px;
+      word-break: break-all;
+    }
+    .file-name.visible { display: block; }
+
+    .progress-wrap { display: none; margin-top: 10px; }
+    .progress-wrap.visible { display: block; }
+
+    .progress-bar-bg { background: #f3f4f6; border-radius: 99px; height: 6px; overflow: hidden; }
+    .progress-bar-fill { background: #00204e; height: 100%; width: 0%; border-radius: 99px; transition: width 0.3s ease; }
+    .progress-label { font-size: 11px; color: #9ca3af; margin-top: 4px; text-align: center; }
+
+    .eligibility-note {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-size: 12px;
+      color: #991b1b;
+      line-height: 1.6;
+      margin-top: 8px;
+    }
+
+    button[type="submit"] {
+      width: 100%;
+      background: #00204e;
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 14px;
+      font-family: 'Sora', sans-serif;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.1s;
+    }
+
+    button[type="submit"]:hover { background: #001433; }
+    button[type="submit"]:active { transform: scale(0.98); }
+    button[type="submit"]:disabled { background: #6b8fc4; cursor: not-allowed; }
+
+    .success {
+      display: none;
+      background: white;
+      border-radius: 14px;
+      padding: 3rem 2rem;
+      text-align: center;
+      border: 1px solid #ebebeb;
+    }
+
+    .success .icon {
+      width: 56px;
+      height: 56px;
+      background: #e8eef8;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 1rem;
+      font-size: 24px;
+    }
+
+    .success h2 { font-size: 20px; font-weight: 600; margin-bottom: 8px; }
+    .success p { font-size: 14px; color: #6b7280; line-height: 1.6; }
+
+    .footer { text-align: center; font-size: 11px; color: #9ca3af; margin-top: 1.5rem; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="header">
+    <div class="tag">HCL Technologies · Walk-In Drive 2026</div>
+    <h1>Accounts Payable + SAP<br/>Lead Analyst (E1.2)</h1>
+    <div class="walk-in-box">
+      <div class="walk-in-item">
+        <p class="walk-in-label">Walk-In Dates</p>
+        <p class="walk-in-value">24th & 25th April 2026</p>
+      </div>
+      <div class="walk-in-item">
+        <p class="walk-in-label">Timing</p>
+        <p class="walk-in-value">11:00 AM – 1:00 PM</p>
+      </div>
+      <div class="walk-in-item">
+        <p class="walk-in-label">CTC Offered</p>
+        <p class="walk-in-value">8.90 LPA</p>
+      </div>
+      <div class="walk-in-item">
+        <p class="walk-in-label">Work Location</p>
+        <p class="walk-in-value">Noida Sector 126 · WFO</p>
+      </div>
+      <div class="walk-in-item walk-in-full">
+        <p class="walk-in-label">Walk-In Address</p>
+        <p class="walk-in-value">A-8-9, Maharaja Agrasen Marg, Block A, Noida Sector 60 (Near Metro Sector 59)</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="alert-box">
+    <strong>Important:</strong> Do not carry any laptop, pen drive, storage devices, or electronic items to the walk-in venue. SAP experience is mandatory for this role.
+  </div>
+
+  <form id="appForm">
+
+    <div class="card">
+      <p class="section-label">Basic details</p>
+
+      <div class="field">
+        <label>Full Name <span class="req">*</span></label>
+        <input type="text" name="name" placeholder="Your full name" required />
+      </div>
+
+      <div class="field">
+        <label>Phone Number <span class="req">*</span></label>
+        <input type="tel" name="phone" placeholder="10-digit mobile number" required />
+      </div>
+
+      <div class="field">
+        <label>Email Address <span class="req">*</span></label>
+        <input type="email" name="email" placeholder="your@email.com" required />
+      </div>
+
+      <div class="field">
+        <label>Current City <span class="req">*</span></label>
+        <input type="text" name="city" placeholder="City you're currently based in" required />
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="section-label">Education & eligibility</p>
+
+      <div class="field">
+        <label>Highest qualification <span class="req">*</span></label>
+        <select name="education" required>
+          <option value="" disabled selected>Select your qualification</option>
+          <option value="B.Com">B.Com</option>
+          <option value="M.Com">M.Com</option>
+          <option value="BBA">BBA</option>
+          <option value="MBA">MBA</option>
+          <option value="Other">Other (I understand I may not be eligible)</option>
+        </select>
+        <div class="eligibility-note">
+          Candidates with Law / CMA / CA / B.Tech / BCA / BA / M.Tech / B.Sc degrees will not be considered for this role.
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Which date will you attend the walk-in? <span class="req">*</span></label>
+        <div class="radio-group">
+          <label><input type="radio" name="walkInDate" value="24th April 2026" required /> 24th April 2026 (Thursday)</label>
+          <label><input type="radio" name="walkInDate" value="25th April 2026" /> 25th April 2026 (Friday)</label>
+          <label><input type="radio" name="walkInDate" value="Both dates" /> Not sure yet</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="section-label">Experience & skills</p>
+
+      <div class="field">
+        <label>Total years of experience <span class="req">*</span></label>
+        <div class="radio-group">
+          <label><input type="radio" name="experience" value="Less than 5 years" required /> Less than 5 years</label>
+          <label><input type="radio" name="experience" value="5 – 7 years" /> 5 – 7 years</label>
+          <label><input type="radio" name="experience" value="7 – 10 years" /> 7 – 10 years</label>
+          <label><input type="radio" name="experience" value="10+ years" /> 10+ years</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>SAP experience <span class="req">*</span></label>
+        <div class="sap-check" id="sapCard">
+          <input type="checkbox" name="sapExperience" id="sapCheck" value="Yes – I have hands-on SAP experience" />
+          <div class="sap-text">
+            <strong>Yes, I have hands-on SAP experience</strong>
+            <span>SAP is mandatory for this role. Please only apply if you have working SAP experience.</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Years of SAP experience <span class="req">*</span></label>
+        <select name="sapYears" required>
+          <option value="" disabled selected>Select</option>
+          <option value="Less than 1 year">Less than 1 year</option>
+          <option value="1 – 2 years">1 – 2 years</option>
+          <option value="2 – 4 years">2 – 4 years</option>
+          <option value="4+ years">4+ years</option>
+        </select>
+      </div>
+
+      <div class="field">
+        <label>Accounts Payable experience <span class="req">*</span></label>
+        <div class="check-group">
+          <label><input type="checkbox" name="apExp" value="Invoice Processing (PO and Non-PO)" /> Invoice Processing – PO and Non-PO</label>
+          <label><input type="checkbox" name="apExp" value="Vendor Reconciliation" /> Vendor Reconciliation</label>
+          <label><input type="checkbox" name="apExp" value="Vendor Query Management" /> Vendor Query Management</label>
+          <label><input type="checkbox" name="apExp" value="SLA / KPI Reporting" /> SLA / KPI Reporting & Dashboards</label>
+          <label><input type="checkbox" name="apExp" value="Procure to Pay (P2P)" /> Procure to Pay (P2P)</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Industry background (select if applicable)</label>
+        <div class="check-group">
+          <label><input type="checkbox" name="industry" value="Oil and Gas" /> Oil and Gas</label>
+          <label><input type="checkbox" name="industry" value="Supply Chain / Rail / Trucking / Marine" /> Supply Chain – Rail / Trucking / Marine</label>
+          <label><input type="checkbox" name="industry" value="Heavy Industries" /> Heavy Industries</label>
+          <label><input type="checkbox" name="industry" value="Other / None of the above" /> Other / None of the above</label>
+        </div>
+        <p class="hint">Oil & Gas or Supply Chain experience is preferred but not mandatory.</p>
+      </div>
+
+      <div class="field">
+        <label>MS Excel proficiency <span class="req">*</span></label>
+        <div class="radio-group">
+          <label><input type="radio" name="excel" value="Basic" required /> Basic (data entry, formatting)</label>
+          <label><input type="radio" name="excel" value="Intermediate" /> Intermediate (VLOOKUP, pivot tables)</label>
+          <label><input type="radio" name="excel" value="Advanced" /> Advanced (macros, complex formulas)</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="section-label">Compensation</p>
+      <div class="grid-2">
+        <div class="field">
+          <label>Current CTC (LPA) <span class="req">*</span></label>
+          <input type="text" name="currentCtc" placeholder="e.g. 7.5" required />
+        </div>
+        <div class="field">
+          <label>Current company <span class="req">*</span></label>
+          <input type="text" name="company" placeholder="Where do you work?" required />
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Current designation</label>
+        <input type="text" name="designation" placeholder="Your current job title" />
+      </div>
+
+      <div class="field">
+        <label>Notice period <span class="req">*</span></label>
+        <div class="radio-group">
+          <label><input type="radio" name="noticePeriod" value="Immediate / Serving notice" required /> Immediate / Serving notice</label>
+          <label><input type="radio" name="noticePeriod" value="15 days" /> 15 days</label>
+          <label><input type="radio" name="noticePeriod" value="30 days" /> 30 days</label>
+          <label><input type="radio" name="noticePeriod" value="60+ days" /> 60+ days</label>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <p class="section-label">Resume</p>
+      <div class="field">
+        <label>Upload Resume <span class="req">*</span></label>
+        <div class="file-upload-area" id="uploadArea">
+          <input type="file" id="resumeFile" accept=".pdf,.doc,.docx" />
+          <span class="upload-icon">📄</span>
+          <p class="upload-text">Click to upload your resume</p>
+          <p class="upload-subtext">PDF, DOC or DOCX · Max 5MB</p>
+          <p class="file-name" id="fileName"></p>
+        </div>
+        <div class="progress-wrap" id="progressWrap">
+          <div class="progress-bar-bg"><div class="progress-bar-fill" id="progressFill"></div></div>
+          <p class="progress-label" id="progressLabel">Uploading...</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="field">
+        <label>Anything else you'd like us to know?</label>
+        <textarea name="additional" placeholder="Optional — any additional context about your experience"></textarea>
+      </div>
+    </div>
+
+    <div class="card">
+      <button type="submit" id="submitBtn">Submit Application</button>
+    </div>
+
+  </form>
+
+  <div class="success" id="successMsg">
+    <div class="icon">✓</div>
+    <h2>Application received!</h2>
+    <p>Thanks for applying. Please make sure to show up at the walk-in venue on your selected date between 11 AM – 1 PM.<br/><br/>A-8-9, Maharaja Agrasen Marg, Block A, Noida Sector 60 (Near Metro Sector 59).</p>
+  </div>
+
+  <p class="footer">HCL Technologies · Accounts Payable Walk-In Drive · April 2026</p>
+</div>
+
+<script>
+  const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbzD63lF8a6d67wcnh9tYFB0C_5NzSY_Sz-15mujmvUIwWo9SysTmgLEMbkO0qy2hg/exec';
+
+  // SAP card toggle
+  const sapCard  = document.getElementById('sapCard');
+  const sapCheck = document.getElementById('sapCheck');
+  sapCard.addEventListener('click', function() {
+    sapCheck.checked = !sapCheck.checked;
+    sapCard.classList.toggle('checked', sapCheck.checked);
+  });
+
+  // File upload
+  const uploadArea    = document.getElementById('uploadArea');
+  const resumeFile    = document.getElementById('resumeFile');
+  const fileNameEl    = document.getElementById('fileName');
+  const progressWrap  = document.getElementById('progressWrap');
+  const progressFill  = document.getElementById('progressFill');
+  const progressLabel = document.getElementById('progressLabel');
+
+  resumeFile.addEventListener('change', function() {
+    const file = this.files[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      alert('File is too large. Please upload a file under 5MB.');
+      this.value = '';
+      return;
+    }
+    uploadArea.classList.remove('error');
+    uploadArea.classList.add('has-file');
+    fileNameEl.textContent = file.name;
+    fileNameEl.classList.add('visible');
+  });
+
+  function readFileAsBase64(file) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload  = () => resolve(reader.result.split(',')[1]);
+      reader.onerror = () => reject(new Error('Could not read file'));
+      reader.readAsDataURL(file);
+    });
+  }
+
+  document.getElementById('appForm').addEventListener('submit', async function(e) {
+    e.preventDefault();
+
+    if (!sapCheck.checked) {
+      alert('SAP experience is mandatory for this role. Please confirm you have SAP experience before submitting.');
+      sapCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      return;
+    }
+
+    const file = resumeFile.files[0];
+    if (!file) {
+      uploadArea.classList.add('error');
+      uploadArea.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      alert('Please upload your resume before submitting.');
+      return;
+    }
+
+    const apExp = [...document.querySelectorAll('input[name="apExp"]:checked')].map(el => el.value).join(', ');
+    const industry = [...document.querySelectorAll('input[name="industry"]:checked')].map(el => el.value).join(', ');
+
+    const btn = document.getElementById('submitBtn');
+    btn.disabled = true;
+    btn.textContent = 'Submitting...';
+    progressWrap.classList.add('visible');
+    progressFill.style.width = '20%';
+    progressLabel.textContent = 'Reading your resume...';
+
+    let base64File;
+    try {
+      base64File = await readFileAsBase64(file);
+    } catch (err) {
+      alert('Could not read the file. Please try again.');
+      btn.disabled = false;
+      btn.textContent = 'Submit Application';
+      progressWrap.classList.remove('visible');
+      return;
+    }
+
+    progressFill.style.width = '50%';
+    progressLabel.textContent = 'Uploading to Drive...';
+
+    const fd   = new FormData(this);
+    const data = Object.fromEntries(fd.entries());
+    data.apExperience    = apExp;
+    data.industryBackground = industry;
+    data.sapConfirmed    = sapCheck.checked ? 'Yes' : 'No';
+    data.fileData        = base64File;
+    data.fileName        = file.name;
+    data.fileMimeType    = file.type || 'application/octet-stream';
+
+    try {
+      progressFill.style.width = '80%';
+      progressLabel.textContent = 'Saving your application...';
+
+      await fetch(SCRIPT_URL, {
+        method: 'POST',
+        mode: 'no-cors',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(data)
+      });
+
+      progressFill.style.width = '100%';
+      progressLabel.textContent = 'Done!';
+
+      setTimeout(() => {
+        document.getElementById('appForm').style.display  = 'none';
+        document.getElementById('successMsg').style.display = 'block';
+        document.querySelector('.header').style.display   = 'none';
+      }, 500);
+
+    } catch (err) {
+      alert('Something went wrong. Please try again.');
+      btn.disabled = false;
+      btn.textContent = 'Submit Application';
+      progressWrap.classList.remove('visible');
+    }
+  });
+</script>
+</body>
+</html>
